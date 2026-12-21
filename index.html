@@ -578,7 +578,7 @@ dialog.lightbox button{position:fixed;top:16px;right:20px;background:var(--cream
     </div>
     <div id="privacy">
       <h4>Privacy</h4>
-      <p>Invoices sent for a free test are used only for that test, seen only by me, never shared, and deleted within 30 days. The form is delivered to my email by FormSubmit, which sends the files on and does not keep them. This site uses no cookies and no tracking.</p>
+      <p>Invoices sent for a free test are used only for that test, seen only by me, never shared, and deleted within 30 days. Files sent with the form go straight into my own private Google Drive, and are deleted automatically within 30 days. This site uses no cookies and no tracking.</p>
     </div>
     <p class="copy">© 2026 Dilpreet Kaur</p>
   </div>
@@ -589,9 +589,11 @@ dialog.lightbox button{position:fixed;top:16px;right:20px;background:var(--cream
 <script>
 // PREVIEW = true shows the form messages without sending (used for private previews only).
 const PREVIEW = false;
-const FORM_ENDPOINT = "https://formsubmit.co/dilpreetkaurautomation@gmail.com";
+// My Google Apps Script receiver: saves the files in my Drive, emails me and the client, answers { ok: true/false }.
+const FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbxrdpq-FweoFEaUr19rgwspEuhFo6pHuZHuyz513y90NB6MipT7R4MPFYXm14hPIRjw/exec";
+const SEND_TIME_LIMIT_MS = 90000; // after 90 s without an answer the page shows the email fallback
 const MAX_FILES = 5;
-const MAX_TOTAL_BYTES = 10 * 1024 * 1024;      // FormSubmit's limit for one submission
+const MAX_TOTAL_BYTES = 10 * 1024 * 1024;      // same 10 MB limit the receiver checks
 const SHRINK_PHOTOS_OVER_BYTES = 2 * 1024 * 1024; // photos bigger than this are made smaller in the browser
 const ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 
@@ -657,6 +659,16 @@ async function shrinkPhotoIfBig(file) {
   return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.(png|jpe?g)$/i, "") + ".jpg", { type: "image/jpeg" }) : file;
 }
 
+// turns a file into base64 text (the receiver gets JSON, which can't carry raw file bytes)
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1]);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
 function showResult(ok, name, email) {
   form.style.display = "none";
   document.getElementById("okBox").classList.toggle("show", ok);
@@ -686,14 +698,20 @@ form.addEventListener("submit", async e => {
     }
     if (PREVIEW) return showResult(true, name, email);
 
-    const data = new FormData(form);
-    data.set("_subject", "Free test request: " + business);
-    data.set("_template", "table");
-    data.set("_captcha", "false");
-    data.set("_autoresponse", "Thank you! I've received your invoices. I'll run your free test and send you the results within 1 working day.");
-    files.forEach((f, i) => data.append("attachment" + (i + 1), f, f.name));
-    // FormSubmit sends no readable answer to other websites, so a network failure is the only error the page can see
-    await fetch(FORM_ENDPOINT, { method: "POST", body: data, mode: "no-cors" });
+    const filesForReceiver = await Promise.all(files.map(async f => ({ name: f.name, dataBase64: await readFileAsBase64(f) })));
+    const body = JSON.stringify({
+      name, email, business,
+      invoicesPerMonth: document.getElementById("f-count").value.trim(),
+      consentGiven: true,
+      honeypot: form.querySelector('[name="_honey"]').value,
+      files: filesForReceiver,
+    });
+    // text/plain keeps it a "simple" request, so Google's server accepts it from another website without an extra check
+    const stop = new AbortController(); const timer = setTimeout(() => stop.abort(), SEND_TIME_LIMIT_MS);
+    const res = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body, signal: stop.signal });
+    clearTimeout(timer);
+    const answer = await res.json();
+    if (!answer.ok) throw new Error(answer.reason || "receiver_said_not_ok");
     showResult(true, name, email);
   } catch (err) {
     showResult(false);
