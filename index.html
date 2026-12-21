@@ -178,12 +178,14 @@ section{padding:96px 0}
 .form-error{display:none;color:#9B2C1A;background:#F8E3DC;border-radius:10px;padding:10px 12px;font-size:.92rem;margin-bottom:14px}
 .form-error.show{display:block}
 .form-card .btn{width:100%;justify-content:center;text-align:center}
+.limit-line{font-size:.9rem;color:var(--espresso);font-weight:600;margin:0 0 14px}
 .send-note{text-align:center;font-size:.9rem;color:var(--muted);margin-top:10px}
 .hp{position:absolute;left:-9999px}
 .result-box{display:none;text-align:center;padding:20px 6px}
 .result-box.show{display:block}
 .result-box h3{margin-bottom:10px}
 .result-box p{color:var(--muted)}
+.result-box a{color:var(--coffee);font-weight:600;text-decoration:underline}
 .result-icon{width:58px;height:58px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;font-size:1.6rem}
 .ok .result-icon{background:#E3EBD9;color:#4C6B32}
 .bad .result-icon{background:#F8E3DC;color:#9B2C1A}
@@ -497,6 +499,7 @@ dialog.lightbox button{position:fixed;top:16px;right:20px;background:var(--cream
         </div>
         <p class="privacy-line">Your invoices are used only for your free test, seen only by me, never shared, and deleted within 30 days.</p>
         <label class="consent"><input type="checkbox" id="f-consent" required><span>I agree to my invoices being used for this free test.</span></label>
+        <p class="limit-line">One free test per business: up to 5 invoices.</p>
         <div class="form-error" id="formError" role="alert"></div>
         <button class="btn btn-primary" type="submit" id="sendBtn">Send my 5 invoices</button>
         <p class="send-note" id="sendNote" hidden>Please keep this page open.</p>
@@ -506,6 +509,11 @@ dialog.lightbox button{position:fixed;top:16px;right:20px;background:var(--cream
         <div class="result-icon">✓</div>
         <h3 id="okTitle">Thank you!</h3>
         <p id="okText"></p>
+      </div>
+      <div class="result-box ok" id="limitBox" role="status">
+        <div class="result-icon">✓</div>
+        <h3>Already received</h3>
+        <p>Your invoices were already received. The free test covers 5 invoices, so there's no need to send more. You'll get your results within 1 working day.</p>
       </div>
       <div class="result-box bad" id="badBox" role="alert">
         <div class="result-icon">!</div>
@@ -671,8 +679,11 @@ function readFileAsBase64(file) {
   });
 }
 
+// ok: "Thank you"; "already_sent": the receiver's limit for this email was reached; false: any other failure
 function showResult(ok, name, email) {
   form.style.display = "none";
+  document.getElementById("limitBox").classList.toggle("show", ok === "already_sent");
+  if (ok === "already_sent") { document.getElementById("free-test").scrollIntoView({ behavior: "smooth" }); return; }
   document.getElementById("okBox").classList.toggle("show", ok);
   document.getElementById("badBox").classList.toggle("show", !ok);
   if (ok) {
@@ -714,6 +725,7 @@ form.addEventListener("submit", async e => {
     const res = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body, signal: stop.signal });
     clearTimeout(timer);
     const answer = await res.json();
+    if (!answer.ok && answer.reason === "already_sent_from_this_email") return showResult("already_sent");
     if (!answer.ok) throw new Error(answer.reason || "receiver_said_not_ok");
     showResult(true, name, email);
   } catch (err) {
