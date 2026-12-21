@@ -177,7 +177,8 @@ section{padding:96px 0}
 .consent input{width:18px;height:18px;margin-top:4px;accent-color:var(--accent)}
 .form-error{display:none;color:#9B2C1A;background:#F8E3DC;border-radius:10px;padding:10px 12px;font-size:.92rem;margin-bottom:14px}
 .form-error.show{display:block}
-.form-card .btn{width:100%;justify-content:center}
+.form-card .btn{width:100%;justify-content:center;text-align:center}
+.send-note{text-align:center;font-size:.9rem;color:var(--muted);margin-top:10px}
 .hp{position:absolute;left:-9999px}
 .result-box{display:none;text-align:center;padding:20px 6px}
 .result-box.show{display:block}
@@ -498,6 +499,7 @@ dialog.lightbox button{position:fixed;top:16px;right:20px;background:var(--cream
         <label class="consent"><input type="checkbox" id="f-consent" required><span>I agree to my invoices being used for this free test.</span></label>
         <div class="form-error" id="formError" role="alert"></div>
         <button class="btn btn-primary" type="submit" id="sendBtn">Send my 5 invoices</button>
+        <p class="send-note" id="sendNote" hidden>Please keep this page open.</p>
       </form>
 
       <div class="result-box ok" id="okBox" role="status">
@@ -688,12 +690,13 @@ form.addEventListener("submit", async e => {
   if (chosenFiles.length === 0) return showError("Please add your invoices (1 to 5 files).");
   if (!document.getElementById("f-consent").checked) return showError("Please tick the box to agree to your invoices being used for this free test.");
 
-  sendBtn.disabled = true; sendBtn.textContent = "Sending…";
+  sendBtn.disabled = true; sendBtn.textContent = "Sending your invoices… this can take up to a minute";
+  const sendNote = document.getElementById("sendNote"); sendNote.hidden = false;
   try {
     const files = await Promise.all(chosenFiles.map(shrinkPhotoIfBig));
     const total = files.reduce((s, f) => s + f.size, 0);
     if (total > MAX_TOTAL_BYTES) {
-      sendBtn.disabled = false; sendBtn.textContent = "Send my 5 invoices";
+      sendBtn.disabled = false; sendBtn.textContent = "Send my 5 invoices"; sendNote.hidden = true;
       return showError("These files are too large to send together (" + sizeText(total) + ", the limit is 10 MB). Please send fewer files here, or email them to dilpreetkaurautomation@gmail.com.");
     }
     if (PREVIEW) return showResult(true, name, email);
