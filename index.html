@@ -189,6 +189,7 @@ section{padding:96px 0}
 .result-icon{width:58px;height:58px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;font-size:1.6rem}
 .ok .result-icon{background:#E3EBD9;color:#4C6B32}
 .bad .result-icon{background:#F8E3DC;color:#9B2C1A}
+.info .result-icon{background:#EFE4D8;color:var(--coffee);font-family:Georgia,serif;font-style:italic;font-weight:700}
 
 /* about */
 .about .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
@@ -510,9 +511,9 @@ dialog.lightbox button{position:fixed;top:16px;right:20px;background:var(--cream
         <h3 id="okTitle">Thank you!</h3>
         <p id="okText"></p>
       </div>
-      <div class="result-box ok" id="limitBox" role="status">
-        <div class="result-icon">✓</div>
-        <h3>Already received</h3>
+      <div class="result-box info" id="limitBox" role="status">
+        <div class="result-icon">i</div>
+        <h3>Not sent</h3>
         <p>Your invoices were already received. The free test covers 5 invoices, so there's no need to send more. You'll get your results within 1 working day.</p>
       </div>
       <div class="result-box bad" id="badBox" role="alert">
