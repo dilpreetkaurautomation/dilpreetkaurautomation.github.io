@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supplier invoices into your sheet, without the typing · Dilpreet Kaur</title>
+<meta name="description" content="An automation that reads your supplier invoices and writes them into your books, safely. Try it free on 5 of your own invoices.">
+<meta property="og:title" content="Supplier invoices into your sheet, without the typing">
+<meta property="og:description" content="An automation that reads your invoices and writes them into your books, safely. Try it free on 5 of your own invoices.">
+<meta property="og:image" content="https://dilpreetkaurautomation.github.io/assets/short-demo-poster.jpg">
+<meta property="og:url" content="https://dilpreetkaurautomation.github.io/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dilpreetkaurautomation.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235A3E2B'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' text-anchor='middle' fill='%23F6F0E6'%3ED%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Fraunces";src:url(assets/fonts/fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(assets/fonts/fraunces-italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Inter";src:url(assets/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --cream:#F6F0E6; --paper:#FBF7F0; --sand:#EADFCD; --line:#DCCDB7;
+  --latte:#A47E5F; --coffee:#5A3E2B; --espresso:#2B1D14;
+  --ink:#2E2119; --muted:#6E5A4B; --accent:#B4532A; --accent-dark:#96431F;
+  --radius:18px; --shadow:0 1px 2px rgba(43,29,20,.06),0 10px 30px -12px rgba(43,29,20,.22);
+  --serif:"Fraunces",Georgia,"Times New Roman",serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 17px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+img,video{max-width:100%;display:block}
+a{color:var(--accent-dark)}
+h1,h2,h3{font-family:var(--serif);color:var(--espresso);font-weight:560;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(2.3rem,4.6vw,3.7rem);line-height:1.08}
+h2{font-size:clamp(1.8rem,3.2vw,2.6rem);line-height:1.15}
+h3{font-size:1.3rem;line-height:1.3}
+p{margin:0}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.eyebrow{font:600 .78rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.lead{font-size:1.15rem;color:var(--muted);max-width:640px}
+section{padding:96px 0}
+.section-head{display:grid;gap:14px;margin-bottom:44px;max-width:760px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font:600 1rem/1 var(--sans);text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:background .2s,transform .2s,box-shadow .2s}
+.btn-primary{background:var(--accent);color:#FFF8F1;box-shadow:0 8px 20px -10px rgba(180,83,42,.7)}
+.btn-primary:hover{background:var(--accent-dark);transform:translateY(-1px)}
+.btn-ghost{border-color:var(--coffee);color:var(--coffee);background:transparent}
+.btn-ghost:hover{background:var(--coffee);color:var(--cream)}
+.tag{display:inline-block;font:600 .72rem/1 var(--sans);letter-spacing:.04em;padding:5px 9px;border-radius:999px;background:var(--sand);color:var(--coffee);vertical-align:2px;white-space:nowrap}
+
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(246,240,230,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+.topbar.scrolled{border-bottom-color:var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:70px;gap:18px}
+.brand{font-family:var(--serif);font-size:1.25rem;font-weight:600;color:var(--espresso);text-decoration:none;white-space:nowrap}
+.brand small{display:block;font:500 .72rem/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.nav{display:flex;align-items:center;gap:26px}
+.nav a{color:var(--ink);text-decoration:none;font-weight:500;font-size:.95rem}
+.nav a:hover{color:var(--accent)}
+.nav .btn{padding:11px 20px;font-size:.92rem;color:#FFF8F1}
+
+/* hero */
+.hero{position:relative;padding:72px 0 88px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:url(assets/bg-documents.jpg) center/cover no-repeat;opacity:.9;z-index:-1}
+.hero .wrap{display:grid;gap:44px}
+.hero-copy{max-width:760px;margin:0 auto;text-align:center;justify-items:center}
+.hero-copy .lead{margin:0 auto}
+.hero-copy{display:grid;gap:24px}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.hero-note{font-size:.92rem;color:var(--muted)}
+.video-card{background:var(--espresso);border-radius:22px;padding:10px;box-shadow:0 30px 60px -28px rgba(43,29,20,.55)}
+.video-box{background:var(--espresso);border-radius:26px;padding:12px;max-width:1000px;width:100%;margin:0 auto;box-shadow:0 30px 60px -28px rgba(43,29,20,.55)}
+.video-box video{border-radius:14px;width:100%;aspect-ratio:16/9;background:#1d140e}
+.video-box .chapters{display:flex;gap:8px;flex-wrap:wrap;padding:12px 6px 6px}
+.video-box .chapters span{border:1px solid #5B4332;border-radius:999px;padding:5px 12px;font-size:.82rem;color:#D9C6B2}
+.video-short{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:center;margin-top:12px;padding:12px;border-top:1px solid #4A3527}
+.video-short h3{color:var(--cream);font-size:1.15rem}
+.video-short p{color:#CDB9A4;font-size:.95rem}
+.muted-small{font-size:.82rem!important;color:#9C846F!important;margin-top:4px!important}
+.video-card video{border-radius:14px;width:100%;aspect-ratio:16/9;background:#1d140e}
+.video-caption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--sand);font-size:.85rem;padding:10px 6px 2px}
+
+/* proof strip */
+.proof{background:var(--paper);border-block:1px solid var(--line);padding:34px 0}
+.proof .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.proof-item{display:grid;gap:4px;padding-left:16px;border-left:2px solid var(--sand)}
+.proof-item strong{font-family:var(--serif);font-size:1.45rem;color:var(--espresso);font-weight:560}
+.proof-item span{color:var(--muted);font-size:.92rem;line-height:1.45}
+
+/* framed screenshots */
+.shot{position:relative;background:var(--espresso);border-radius:var(--radius);padding:8px;box-shadow:var(--shadow);cursor:zoom-in}
+.shot::after{content:"Click to enlarge";position:absolute;top:16px;right:16px;padding:6px 11px 6px 28px;border-radius:999px;font:600 .76rem/1 var(--sans);color:var(--espresso);background:rgba(251,247,240,.94) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235A3E2B' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6'/%3E%3C/svg%3E") 10px center/13px no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}
+.shot img{border-radius:12px;width:100%}
+.shot-note{font-size:.88rem;color:var(--muted);margin-top:10px}
+
+/* before-after */
+.ba{background:linear-gradient(180deg,var(--cream),var(--paper))}
+
+/* what it does */
+.does{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:64px}
+.sub-h{font-size:clamp(1.4rem,2.4vw,1.9rem)}
+.checks{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:14px}
+.checks li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}
+.checks li::before{content:"";width:22px;height:22px;margin-top:3px;border-radius:50%;background:var(--sand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2396431F' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/13px no-repeat}
+
+/* overview */
+.overview{background:var(--espresso);color:var(--sand)}
+.overview h2{color:var(--cream)}
+.overview .lead{color:#CDB9A4}
+.overview .eyebrow{color:#E0A07F}
+.overview .video-card{background:#3A281C;max-width:980px;margin:0 auto}
+.chapters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+.chapters span{border:1px solid #5B4332;border-radius:999px;padding:7px 14px;font-size:.88rem;color:#D9C6B2}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:26px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:grid;gap:14px;align-content:start;box-shadow:0 1px 0 rgba(255,255,255,.6) inset}
+.card .shot{padding:6px}
+.card p{color:var(--muted);font-size:.97rem}
+.card .result{color:var(--espresso);font-weight:600;font-size:.97rem}
+.part{display:inline-block;justify-self:start;font:600 .74rem/1 var(--sans);letter-spacing:.06em;padding:6px 10px;border-radius:999px;background:var(--sand);color:var(--coffee)}
+.credit{margin-top:26px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:24px;display:grid;gap:14px}
+.credit-row{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:6px}
+.credit-sub{font-size:1.15rem;color:var(--espresso);font-weight:600;margin-top:-6px}
+.credit-row figcaption{color:var(--sand);font-size:.85rem;padding:8px 6px 2px}
+
+/* breaks */
+.breaks{background:var(--paper)}
+.break-list{display:grid;gap:26px}
+.break{background:var(--cream);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:center}
+.break-text{display:grid;gap:10px}
+.break h3{font-size:1.2rem}
+.break p{color:var(--muted)}
+.footnote{font-size:.88rem;color:var(--muted);margin-top:22px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;counter-reset:step}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:24px;display:grid;gap:10px;align-content:start;counter-increment:step}
+.step::before{content:counter(step);font-family:var(--serif);font-size:1.15rem;font-weight:600;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--coffee);color:var(--cream)}
+.step p{color:var(--muted);font-size:.96rem}
+
+/* pricing */
+.pricing{background:linear-gradient(180deg,var(--paper),var(--cream))}
+.price-card{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:38px;box-shadow:var(--shadow);display:grid;grid-template-columns:1.4fr 1fr;gap:44px;align-items:start}
+.price-side{display:grid;gap:14px;color:var(--ink)}
+.price-card .big{font-family:var(--serif);font-size:1.6rem;color:var(--espresso);line-height:1.3}
+.price-card ul{margin:0;padding:0;list-style:none;display:grid;gap:14px;font-size:1.02rem}
+.price-card li{padding-left:22px;position:relative}
+.price-card li::before{content:"";position:absolute;left:2px;top:.65em;width:8px;height:8px;border-radius:50%;background:var(--latte)}
+.one-bill{margin-top:0;padding:14px 16px;border-radius:12px;background:var(--sand);color:var(--espresso);font-weight:600}
+
+/* form */
+.trial{background:var(--espresso);color:var(--sand);position:relative;overflow:hidden}
+.trial::before{content:"";position:absolute;inset:0;background:url(assets/bg-documents.jpg) center/cover;opacity:.06}
+.trial .wrap{position:relative;display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:start}
+.trial h2{color:var(--cream)}
+.trial .lead{color:#CDB9A4}
+.trial .eyebrow{color:#E0A07F}
+.get-list{list-style:none;padding:0;margin:22px 0;display:grid;gap:12px}
+.get-list li{padding-left:28px;position:relative;color:var(--sand)}
+.get-list li::before{content:"✓";position:absolute;left:0;color:#E0A07F;font-weight:700}
+.trial a{color:#F0B99B}
+.form-card{background:var(--paper);color:var(--ink);border-radius:24px;padding:32px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.field{display:grid;gap:7px;margin-bottom:18px}
+.field label{font-weight:600;font-size:.95rem;color:var(--espresso)}
+.field .hint{font-size:.84rem;color:var(--muted);font-weight:400}
+.field input[type=text],.field input[type=email],.field input[type=number]{font:inherit;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.field input:focus{outline:none;border-color:var(--latte);box-shadow:0 0 0 4px rgba(164,126,95,.18)}
+.drop{border:1.5px dashed var(--latte);border-radius:14px;padding:22px;text-align:center;background:var(--cream);cursor:pointer;transition:background .2s,border-color .2s}
+.drop:hover,.drop.over{background:var(--sand);border-color:var(--coffee)}
+.drop strong{color:var(--espresso)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.file-list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.file-list li{display:flex;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.9rem}
+.file-list button{border:none;background:none;color:var(--accent-dark);cursor:pointer;font:600 .85rem var(--sans)}
+.privacy-line{font-size:.88rem;color:var(--muted);background:var(--cream);border-radius:12px;padding:12px 14px;margin:6px 0 16px}
+.consent{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;font-size:.95rem;margin-bottom:20px}
+.consent input{width:18px;height:18px;margin-top:4px;accent-color:var(--accent)}
+.form-error{display:none;color:#9B2C1A;background:#F8E3DC;border-radius:10px;padding:10px 12px;font-size:.92rem;margin-bottom:14px}
+.form-error.show{display:block}
+.form-card .btn{width:100%;justify-content:center}
+.hp{position:absolute;left:-9999px}
+.result-box{display:none;text-align:center;padding:20px 6px}
+.result-box.show{display:block}
+.result-box h3{margin-bottom:10px}
+.result-box p{color:var(--muted)}
+.result-icon{width:58px;height:58px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;font-size:1.6rem}
+.ok .result-icon{background:#E3EBD9;color:#4C6B32}
+.bad .result-icon{background:#F8E3DC;color:#9B2C1A}
+
+/* about */
+.about .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
+.about-text{display:grid;gap:16px;font-size:1.08rem}
+.about-sign{font-family:var(--serif);font-style:italic;font-size:1.3rem;color:var(--coffee)}
+
+/* faq */
+.faq{background:var(--paper)}
+.faq-list{max-width:860px;display:grid;gap:12px}
+.faq details{background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:0 22px;transition:background .2s}
+.faq details[open]{background:#fff}
+.faq summary{list-style:none;cursor:pointer;padding:20px 0;font:600 1.05rem/1.4 var(--sans);color:var(--espresso);display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 1.5rem/1 var(--sans);color:var(--latte);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 20px;color:var(--muted)}
+.faq-more{margin-top:24px;max-width:860px;color:var(--muted)}
+
+/* final cta */
+.final{padding:90px 0}
+.final-card{background:var(--coffee);color:var(--cream);border-radius:28px;padding:56px;display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap;box-shadow:var(--shadow)}
+.final-card h2{color:var(--cream)}
+.final-card p{color:#E4D3C0;margin-top:10px}
+
+
+/* footer */
+footer{background:var(--espresso);color:#CDB9A4;padding:48px 0 36px;font-size:.92rem}
+footer .wrap{display:grid;grid-template-columns:1fr 1.4fr;gap:40px}
+footer h4{font:600 .78rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#E0A07F;margin:0 0 12px}
+footer a{color:var(--cream)}
+.copy{grid-column:1/-1;border-top:1px solid #4A3527;padding-top:20px;color:#9C846F}
+
+/* lightbox */
+dialog.lightbox{border:none;padding:0;background:transparent;max-width:min(1400px,96vw)}
+dialog.lightbox::backdrop{background:rgba(28,19,13,.85)}
+dialog.lightbox img{border-radius:12px;max-height:90vh;width:auto;margin:0 auto}
+dialog.lightbox button{position:fixed;top:16px;right:20px;background:var(--cream);border:none;border-radius:999px;padding:8px 14px;font:600 .9rem var(--sans);cursor:pointer}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* responsive */
+@media (max-width:980px){
+  .hero-x,.does,.trial .wrap,.about .wrap,.price-card,footer .wrap{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr 1fr}
+  .credit-row{grid-template-columns:1fr 1fr}
+  .video-short{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .proof .wrap{grid-template-columns:1fr 1fr}
+  .nav a:not(.btn){display:none}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  section{padding:68px 0}
+  .cards,.steps,.break{grid-template-columns:1fr}
+  .proof .wrap{grid-template-columns:1fr}
+  .hero{padding:44px 0 60px}
+  .price-card,.form-card{padding:24px}
+  .final-card{padding:34px}
+  .brand small{display:none}
+  .nav .btn{padding:10px 16px}
+}
+@media (max-width:640px){
+  .credit-row{grid-template-columns:1fr}
+  .shot::after{content:"";top:12px;right:12px;width:28px;height:28px;padding:0;background-position:center;background-size:14px;opacity:.9}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top">Dilpreet Kaur<small>Invoice automation</small></a>
+    <nav class="nav">
+      <a href="#demo">Watch the demo</a>
+      <a href="#faq">Questions</a>
+      <a class="btn btn-primary" href="#free-test">Try it free</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-copy reveal">
+      <span class="eyebrow">Supplier invoices, entered for you</span>
+      <h1>Supplier invoices into your sheet, without the typing</h1>
+      <p class="lead">An automation that reads your invoices and writes them into your books, safely.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#free-test">Send 5 invoices free</a>
+        <a class="btn btn-ghost" href="#demo">Watch the demo</a>
+      </div>
+    </div>
+    <div class="video-box reveal" id="demo">
+      <div class="video-main">
+        <video controls preload="metadata" playsinline poster="assets/overview-demo-poster.jpg">
+          <source src="assets/overview-demo.mp4" type="video/mp4">
+        </video>
+        <div class="video-caption"><span>The full demo: see every part of the system</span><span>4 min 20 s · sound on</span></div>
+        <div class="chapters">
+          <span>Part 1 · A normal morning</span><span>Part 2 · Repeats and mistakes</span><span>Part 3 · Credit notes</span><span>Part 4 · If something breaks</span>
+        </div>
+      </div>
+      <div class="video-short">
+        <video controls preload="metadata" playsinline poster="assets/short-demo-poster.jpg">
+          <source src="assets/short-demo.mp4" type="video/mp4">
+        </video>
+        <div>
+          <h3>Short on time?</h3>
+          <p>The 1-minute summary clip.</p>
+          <p class="muted-small">1 min 22 s · sound on</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF STRIP -->
+<div class="proof">
+  <div class="wrap">
+    <div class="proof-item reveal"><strong>2 min 15 s</strong><span>From one email to 4 invoices in the sheet. Nobody typed.</span></div>
+    <div class="proof-item reveal"><strong>PDFs and photos</strong><span>Even handwriting-style notes are read.</span></div>
+    <div class="proof-item reveal"><strong>Held, not written</strong><span>Anything wrong or unclear waits for your reviewer.</span></div>
+    <div class="proof-item reveal"><strong>UK VAT, 0% and 20%</strong><span>Built and tested for it. Adapted to your country's tax rules during setup.</span></div>
+  </div>
+</div>
+
+<!-- BEFORE / AFTER + WHAT IT DOES -->
+<section class="ba">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Before and after</span>
+      <h2>One email in. Rows in your sheet out.</h2>
+      <p class="lead">A real test: one email with 6 documents. 4 invoices were written. The café menu and the damaged photo were held, not written.</p>
+    </div>
+    <figure class="shot reveal" style="margin:0"><img src="assets/before-and-after.jpg" alt="Before: one email with 6 documents. After: the 4 invoice rows the system wrote into the Google Sheet." loading="lazy"></figure>
+    <p class="shot-note">Real screenshot of the demo sheet (Google Sheets). Click any picture to see it larger.</p>
+
+    <div class="does">
+      <figure class="shot reveal" style="margin:0"><img src="assets/invoice-read.jpg" alt="A PDF invoice and, under it, what the system wrote in the sheet" loading="lazy"></figure>
+      <div class="reveal">
+        <h3 class="sub-h">Here's one of them, field by field</h3>
+        <ul class="checks">
+          <li>Reads PDFs and photo images of invoices, even handwriting-style notes</li>
+          <li>Checks the maths, VAT, supplier and repeats at every step</li>
+          <li>Writes each invoice and its product lines into your Google Sheet</li>
+          <li>Links credit notes to their invoice; the amount left to pay updates by itself</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT IT STOPS -->
+<section id="stops">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">What it stops</span>
+      <h2>The mistakes that cost you money are caught, not written</h2>
+      <p class="lead">Each picture is from the real test.</p>
+    </div>
+    <div class="cards">
+      <article class="card reveal">
+        <figure class="shot" style="margin:0"><img src="assets/wrong-files.jpg" alt="A café menu and a badly damaged photo" loading="lazy"></figure>
+        <span class="part">Part 1</span><h3>Not an invoice, or too damaged to read → held</h3>
+      </article>
+      <article class="card reveal">
+        <figure class="shot" style="margin:0"><img src="assets/duplicates.jpg" alt="The same invoice sent again as a copy and as a photo" loading="lazy"></figure>
+        <span class="part">Part 2</span><h3>The same invoice sent again</h3>
+      </article>
+      <article class="card reveal">
+        <figure class="shot" style="margin:0"><img src="assets/wrong-total.jpg" alt="An invoice whose lines come to £74.00 but which says £84.00" loading="lazy"></figure>
+        <span class="part">Part 2</span><h3>Totals that don't add up</h3>
+      </article>
+      <article class="card reveal">
+        <figure class="shot" style="margin:0"><img src="assets/unknown-supplier.jpg" alt="An invoice from a supplier not on the list" loading="lazy"></figure>
+        <span class="part">Part 2</span><h3>Invoices from suppliers not on your list</h3>
+      </article>
+    </div>
+
+    <div class="credit reveal">
+      <span class="part">Part 3</span>
+      <h3 class="sub-h">Credit notes: I sent 5.</h3>
+      <p class="credit-sub">3 were written, 2 were held.</p>
+      <div class="credit-row">
+        <figure class="shot" style="margin:0"><img src="assets/credit-notes-arrive.jpg" alt="5 credit notes arrive in one email" loading="lazy"><figcaption>1 · 5 credit notes arrive</figcaption></figure>
+        <figure class="shot" style="margin:0"><img src="assets/credit-notes-written.jpg" alt="3 credit notes written into the sheet as new rows" loading="lazy"><figcaption>2 · 3 are written</figcaption></figure>
+        <figure class="shot" style="margin:0"><img src="assets/credit-notes-amount-left.jpg" alt="The sheet before and after: the amount left to pay updates" loading="lazy"><figcaption>3 · The amount left to pay updates</figcaption></figure>
+        <figure class="shot" style="margin:0"><img src="assets/credit-notes-held.jpg" alt="2 credit notes held, with the reason for each" loading="lazy"><figcaption>4 · 2 are held, and why</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IF SOMETHING BREAKS -->
+<section class="breaks" id="breaks">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">If something breaks</span>
+      <h2>Nothing is written, and I'm emailed at once</h2>
+      <p class="lead">If something breaks, nothing is written to your sheet, and I'm emailed at once with what happened and how to fix it.</p>
+    </div>
+    <div class="break-list">
+      <article class="break reveal">
+        <figure class="shot" style="margin:0"><img src="assets/email-sheet-changed.jpg" alt="The real email sent when the sheet was changed by mistake" loading="lazy"></figure>
+        <div class="break-text"><span class="part">Part 4 · Test 1</span><h3>Sheet changed by mistake?</h3>
+        <p>Nothing is written, and I'm emailed at once.</p></div>
+      </article>
+      <article class="break reveal">
+        <figure class="shot" style="margin:0"><img src="assets/email-ai-down.jpg" alt="The real email sent when the AI service was down" loading="lazy"></figure>
+        <div class="break-text"><span class="part">Part 4 · Test 2</span><h3>AI service down?</h3>
+        <p>Nothing is written, and I'm emailed at once with how to fix it.</p></div>
+      </article>
+      <article class="break reveal">
+        <figure class="shot" style="margin:0"><img src="assets/email-server-restart.jpg" alt="The real email sent after a server restart" loading="lazy"></figure>
+        <div class="break-text"><span class="part">Part 4 · Test 3</span><h3>Server restarted mid-way?</h3>
+        <p>I'm emailed which invoice was stopped.</p></div>
+      </article>
+      <article class="break reveal">
+        <figure class="shot" style="margin:0"><img src="assets/ai-busy-retry.jpg" alt="The system's own log: the AI service was busy, then it tried again" loading="lazy"></figure>
+        <div class="break-text"><h3>AI service busy?</h3>
+        <p>It tries again by itself.</p></div>
+      </article>
+    </div>
+    <p class="footnote">The first three were tested on purpose in the demo; the real emails are in the video. The busy-service retry is from the system's own log in a test.</p>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">How it works</span>
+      <h2>From your first 5 invoices to a working system</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><h3>Send 5 invoices</h3><p>Through the form below, or by email. Your messiest ones are best.</p></div>
+      <div class="step reveal"><h3>Get your results</h3><p>Within 1 working day: a full screen recording of the system handling them, and screenshots of the finished sheet.</p></div>
+      <div class="step reveal"><h3>Get a fixed price</h3><p>One setup fee + a small monthly fee. You get a fixed price after your free test.</p></div>
+      <div class="step reveal"><h3>I set it up for you</h3><p>Your suppliers, your sheet, your country's tax rules. I hand it over when every part is finished and tested on your own invoices.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">How pricing works</span>
+      <h2>What the monthly fee covers</h2>
+    </div>
+    <div class="price-card reveal">
+      <ul class="covers">
+        <li>Hosting: the server your system runs on, kept running for you</li>
+        <li>Google's paid AI service (Gemini), which reads your invoices. It's the paid version, which does not use your documents to train its AI</li>
+        <li>Watching for problems: if anything breaks, I'm emailed at once with what happened</li>
+        <li>Fixing any problem, at no extra cost</li>
+        <li>Keeping it working when Google or your sheet changes something</li>
+      </ul>
+      <div class="price-side">
+        <p>One setup fee + a small monthly fee. You get a fixed price after your free test.</p>
+        <p class="one-bill">No separate bills for hosting or the AI: one monthly fee covers it all.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FREE TEST FORM -->
+<section class="trial" id="free-test">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">Free test</span>
+      <h2 style="margin-top:14px">Try it free on your own invoices</h2>
+      <p class="lead" style="margin-top:16px">Send me 5 of your invoices with the form.</p>
+      <p style="margin-top:18px">Prefer email? Send them to <a href="mailto:dilpreetkaurautomation@gmail.com">dilpreetkaurautomation@gmail.com</a>.</p>
+    </div>
+
+    <div class="form-card reveal">
+      <form id="trialForm" novalidate>
+        <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="field">
+          <label for="f-name">Your name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="f-email">Email <span class="hint">· your results will be sent here</span></label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="f-business">Business name</label>
+          <input id="f-business" name="business" type="text" autocomplete="organization" required>
+        </div>
+        <div class="field">
+          <label for="f-count">Roughly how many invoices a month? <span class="hint">· optional</span></label>
+          <input id="f-count" name="invoices_per_month" type="number" min="0" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label>Your 5 invoices <span class="hint">· PDF, JPG or PNG, up to 5 files</span></label>
+          <label class="drop" id="drop">
+            <input id="f-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+            <strong>Click to choose files</strong> or drop them here
+          </label>
+          <ul class="file-list" id="fileList"></ul>
+        </div>
+        <p class="privacy-line">Your invoices are used only for your free test, seen only by me, never shared, and deleted within 30 days.</p>
+        <label class="consent"><input type="checkbox" id="f-consent" required><span>I agree to my invoices being used for this free test.</span></label>
+        <div class="form-error" id="formError" role="alert"></div>
+        <button class="btn btn-primary" type="submit" id="sendBtn">Send my 5 invoices</button>
+      </form>
+
+      <div class="result-box ok" id="okBox" role="status">
+        <div class="result-icon">✓</div>
+        <h3 id="okTitle">Thank you!</h3>
+        <p id="okText"></p>
+      </div>
+      <div class="result-box bad" id="badBox" role="alert">
+        <div class="result-icon">!</div>
+        <h3>Not sent</h3>
+        <p>Sorry, your invoices could not be sent. Please email them to <a href="mailto:dilpreetkaurautomation@gmail.com">dilpreetkaurautomation@gmail.com</a> and I'll run your free test the same way and send you the recording within 1 working day.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">About me</span>
+      <h2 style="margin-top:14px">The person behind it</h2>
+    </div>
+    <div class="about-text reveal">
+      <p><strong>Hi, I'm Dilpreet Kaur.</strong></p>
+      <p>I build automations for the boring, repetitive work that eats a business owner's week, like typing supplier invoices into a sheet.</p>
+      <p>What I care about most is the part nobody sees: what happens when something goes wrong. Before any code is written, I plan and discuss the design of every part, and test it against real situations: the same invoice sent twice, a total that doesn't add up, a supplier nobody knows, a server that stops halfway. Each one has its own planned answer. A mistake is held for a person to check, never quietly written into your books, and I'm told the moment something breaks.</p>
+      <p>That's how this system was built, piece by piece, and that's how I'll build yours: around the way your business already works, not the other way round.</p>
+      <p>You're not buying an app. You get a developer who knows every part of your system, looks after it, and answers you herself.</p>
+      <p class="about-sign">Dilpreet Kaur</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Questions</span>
+      <h2>Questions business owners ask</h2>
+    </div>
+    <div class="faq-list">
+      <details class="reveal"><summary>Is my data safe?</summary><p>Your system uses Google's paid AI service (Gemini), which does not use your documents to train its AI. Everything it reads is written only to your own sheet.</p></details>
+      <details class="reveal"><summary>How accurate is it?</summary><p>It never writes anything it isn't sure about. Totals are checked against the lines, and anything that doesn't add up, or that it can't read clearly, is held for your reviewer instead of being written. Try it on 5 of your messiest invoices.</p></details>
+      <details class="reveal"><summary>What happens to an invoice the system isn't sure about?</summary><p>It's held safely in the system and not written to your sheet. Your reviewer approves, fixes or rejects it on the review page <span class="tag">In progress</span>. I hand over your system only when every part, including the review page, is finished and tested on your own invoices.</p></details>
+      <details class="reveal"><summary>What happens to my invoices if something breaks?</summary><p>The system stops safely: nothing wrong is written to your sheet. Invoices are held, never lost, and I'm emailed the moment it happens.</p></details>
+      <details class="reveal"><summary>How fast do you respond?</summary><p>I reply within 1 working day. If I'll be away, I tell you beforehand.</p></details>
+      <details class="reveal"><summary>I use Xero, QuickBooks or Sage, not Google Sheets.</summary><p>The demo writes to Google Sheets. I'll connect it to your accounting software instead. Only the last step changes.</p></details>
+      <details class="reveal"><summary>How much does it cost?</summary><p>One setup fee + a small monthly fee. You get a fixed price after your free test.</p></details>
+      <details class="reveal"><summary>What if you stop working with me?</summary><p>I give you 30 days' notice. Your sheet and everything in it always stay yours.</p></details>
+    </div>
+    <p class="faq-more reveal">Questions about the system? Not answered here? Email me at <a href="mailto:dilpreetkaurautomation@gmail.com">dilpreetkaurautomation@gmail.com</a>, and I'll send you a short recording that answers it.</p>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final">
+  <div class="wrap">
+    <div class="final-card reveal">
+      <div>
+        <h2>Try it free on your own invoices</h2>
+        <p>Send me 5 invoices. Your results arrive within 1 working day.</p>
+      </div>
+      <a class="btn btn-primary" href="#free-test">Send 5 invoices free</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <h4>Contact</h4>
+      <p>Dilpreet Kaur · invoice automation</p>
+      <p><a href="mailto:dilpreetkaurautomation@gmail.com">dilpreetkaurautomation@gmail.com</a></p>
+      <p><a href="https://www.linkedin.com/in/dilpreet-kaur-55b6a7434" target="_blank" rel="noopener">LinkedIn: Dilpreet Kaur</a></p>
+    </div>
+    <div id="privacy">
+      <h4>Privacy</h4>
+      <p>Invoices sent for a free test are used only for that test, seen only by me, never shared, and deleted within 30 days. The form is delivered to my email by FormSubmit, which sends the files on and does not keep them. This site uses no cookies and no tracking.</p>
+    </div>
+    <p class="copy">© 2026 Dilpreet Kaur</p>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox"><button type="button" id="lbClose">Close ✕</button><img id="lbImg" alt=""></dialog>
+
+<script>
+// PREVIEW = true shows the form messages without sending (used for private previews only).
+const PREVIEW = false;
+const FORM_ENDPOINT = "https://formsubmit.co/dilpreetkaurautomation@gmail.com";
+const MAX_FILES = 5;
+const MAX_TOTAL_BYTES = 10 * 1024 * 1024;      // FormSubmit's limit for one submission
+const SHRINK_PHOTOS_OVER_BYTES = 2 * 1024 * 1024; // photos bigger than this are made smaller in the browser
+const ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png"];
+
+
+// sticky top bar line
+const topbar = document.getElementById("topbar");
+addEventListener("scroll", () => topbar.classList.toggle("scrolled", scrollY > 8), { passive: true });
+
+// fade-in on scroll
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+// click a screenshot to see it larger
+const lb = document.getElementById("lightbox"), lbImg = document.getElementById("lbImg");
+document.querySelectorAll(".shot img").forEach(img => img.addEventListener("click", () => { lbImg.src = img.src; lbImg.alt = img.alt; lb.showModal(); }));
+document.getElementById("lbClose").onclick = () => lb.close();
+lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
+
+// only one video plays at a time
+const vids = [...document.querySelectorAll("video")];
+vids.forEach(v => v.addEventListener("play", () => vids.forEach(o => o !== v && o.pause())));
+
+// ---------- free-test form ----------
+const form = document.getElementById("trialForm"), fileInput = document.getElementById("f-files");
+const listEl = document.getElementById("fileList"), errEl = document.getElementById("formError");
+const drop = document.getElementById("drop"), sendBtn = document.getElementById("sendBtn");
+let chosenFiles = [];
+
+const sizeText = b => b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.ceil(b / 1024) + " KB";
+function showError(text) { errEl.textContent = text; errEl.classList.toggle("show", !!text); }
+function renderFiles() {
+  listEl.innerHTML = "";
+  chosenFiles.forEach((f, i) => {
+    const li = document.createElement("li");
+    const name = document.createElement("span"); name.textContent = f.name + " · " + sizeText(f.size);
+    const rm = document.createElement("button"); rm.type = "button"; rm.textContent = "Remove";
+    rm.onclick = () => { chosenFiles.splice(i, 1); renderFiles(); };
+    li.append(name, rm); listEl.append(li);
+  });
+}
+function addFiles(files) {
+  showError("");
+  for (const f of files) {
+    if (!ALLOWED_TYPES.includes(f.type)) { showError("Only PDF, JPG or PNG files can be sent. Left out: " + f.name); continue; }
+    if (chosenFiles.length >= MAX_FILES) { showError("Up to 5 files can be sent in one free test."); break; }
+    chosenFiles.push(f);
+  }
+  renderFiles();
+}
+fileInput.addEventListener("change", () => { addFiles(fileInput.files); fileInput.value = ""; });
+["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+
+// big photos are made smaller (longest side 2400 px) so all files fit under the 10 MB limit; PDFs are sent as they are
+async function shrinkPhotoIfBig(file) {
+  if (file.type === "application/pdf" || file.size <= SHRINK_PHOTOS_OVER_BYTES) return file;
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.88));
+  return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.(png|jpe?g)$/i, "") + ".jpg", { type: "image/jpeg" }) : file;
+}
+
+function showResult(ok, name, email) {
+  form.style.display = "none";
+  document.getElementById("okBox").classList.toggle("show", ok);
+  document.getElementById("badBox").classList.toggle("show", !ok);
+  if (ok) {
+    document.getElementById("okTitle").textContent = "Thank you, " + name + "!";
+    document.getElementById("okText").textContent = "Your invoices were sent. You'll get your results within 1 working day at " + email + ".";
+  }
+  document.getElementById("free-test").scrollIntoView({ behavior: "smooth" });
+}
+
+form.addEventListener("submit", async e => {
+  e.preventDefault(); showError("");
+  const name = document.getElementById("f-name").value.trim(), email = document.getElementById("f-email").value.trim(), business = document.getElementById("f-business").value.trim();
+  if (!name || !business) return showError("Please fill in your name and business name.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError("Please check your email address. Your results will be sent there.");
+  if (chosenFiles.length === 0) return showError("Please add your invoices (1 to 5 files).");
+  if (!document.getElementById("f-consent").checked) return showError("Please tick the box to agree to your invoices being used for this free test.");
+
+  sendBtn.disabled = true; sendBtn.textContent = "Sending…";
+  try {
+    const files = await Promise.all(chosenFiles.map(shrinkPhotoIfBig));
+    const total = files.reduce((s, f) => s + f.size, 0);
+    if (total > MAX_TOTAL_BYTES) {
+      sendBtn.disabled = false; sendBtn.textContent = "Send my 5 invoices";
+      return showError("These files are too large to send together (" + sizeText(total) + ", the limit is 10 MB). Please send fewer files here, or email them to dilpreetkaurautomation@gmail.com.");
+    }
+    if (PREVIEW) return showResult(true, name, email);
+
+    const data = new FormData(form);
+    data.set("_subject", "Free test request: " + business);
+    data.set("_template", "table");
+    data.set("_captcha", "false");
+    data.set("_autoresponse", "Thank you! I've received your invoices. I'll run your free test and send you the results within 1 working day.");
+    files.forEach((f, i) => data.append("attachment" + (i + 1), f, f.name));
+    // FormSubmit sends no readable answer to other websites, so a network failure is the only error the page can see
+    await fetch(FORM_ENDPOINT, { method: "POST", body: data, mode: "no-cors" });
+    showResult(true, name, email);
+  } catch (err) {
+    showResult(false);
+  }
+});
+
+</script>
+</body>
+</html>
