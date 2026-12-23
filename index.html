@@ -73,7 +73,6 @@ section{padding:96px 0}
 .video-box .chapters{display:flex;gap:8px;flex-wrap:wrap;padding:12px 6px 6px}
 .video-box .chapters span{border:1px solid #5B4332;border-radius:999px;padding:5px 12px;font-size:.82rem;color:#D9C6B2}
 .video-short{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:center;margin-bottom:12px;padding:12px;border-bottom:1px solid #4A3527}
-#short-clip,#full-demo{scroll-margin-top:100px}
 .video-short h3{color:var(--cream);font-size:1.15rem}
 .video-short p{color:#CDB9A4;font-size:.95rem}
 .muted-small{font-size:.82rem!important;color:#9C846F!important;margin-top:4px!important}
@@ -259,6 +258,24 @@ dialog.lightbox button{position:fixed;top:16px;right:20px;background:var(--cream
   .credit-row{grid-template-columns:1fr}
   .shot::after{content:"";top:12px;right:12px;width:28px;height:28px;padding:0;background-position:center;background-size:14px;opacity:.9}
 }
+/* each video has its own bright button centred above it; stacked on phones, side by side on laptops */
+.hero .wrap{grid-template-columns:minmax(0,1fr)}
+.hero-actions{justify-content:center}
+.video-short{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 0 22px;margin-bottom:22px}
+.video-short h3{display:none}
+.video-short>div,.video-caption{padding:0 6px}
+.video-btn{display:flex;width:max-content;max-width:100%;margin:0 auto 16px;padding:15px 20px;background:var(--cream);color:var(--espresso);box-shadow:0 10px 24px -10px rgba(0,0,0,.6)}
+.video-short .video-btn{margin-bottom:4px}
+.video-btn::before{content:"";border-left:12px solid var(--accent);border-top:7.5px solid transparent;border-bottom:7.5px solid transparent}
+.video-btn:hover{background:#fff;transform:translateY(-1px)}
+.video-main .video-caption{padding-top:10px}
+@media (max-width:420px){.video-btn{font-size:.94rem;padding:15px 14px;gap:8px}}
+@media (min-width:981px){
+  .video-box{display:grid;grid-template-columns:1fr 1fr;gap:56px;max-width:1140px;padding:30px 32px 26px;align-items:start}
+  .video-short{display:block;margin:0;padding:0;border:0}
+  .video-short>div{padding:10px 6px 2px}
+  .video-btn,.video-short .video-btn{margin-bottom:20px;font-size:1.08rem;padding:17px 30px}
+}
 </style>
 </head>
 <body>
@@ -285,12 +302,11 @@ dialog.lightbox button{position:fixed;top:16px;right:20px;background:var(--cream
       <p class="lead">An automation that reads your invoices and writes them into your books, safely.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#free-test">Send 5 invoices free</a>
-        <a class="btn btn-ghost" href="#short-clip">Short on time? Watch 1 min 22 s</a>
-        <a class="btn btn-ghost" href="#full-demo">Watch the full demo, 4 min 20 s</a>
       </div>
     </div>
     <div class="video-box reveal" id="demo">
-      <div class="video-short" id="short-clip">
+      <div class="video-short">
+        <button type="button" class="btn video-btn">Short on time? Watch 1 min 22 s</button>
         <video controls preload="metadata" playsinline poster="assets/short-demo-poster.jpg">
           <source src="assets/short-demo.mp4" type="video/mp4">
         </video>
@@ -300,7 +316,8 @@ dialog.lightbox button{position:fixed;top:16px;right:20px;background:var(--cream
           <p class="muted-small">1 min 22 s · sound on</p>
         </div>
       </div>
-      <div class="video-main" id="full-demo">
+      <div class="video-main">
+        <button type="button" class="btn video-btn">Watch the full demo, 4 min 20 s</button>
         <video controls preload="metadata" playsinline poster="assets/overview-demo-poster.jpg">
           <source src="assets/overview-demo.mp4" type="video/mp4">
         </video>
@@ -736,6 +753,13 @@ form.addEventListener("submit", async e => {
   }
 });
 
+
+// the button above each video plays that video and pauses the other one
+document.querySelectorAll(".video-btn").forEach(button => button.addEventListener("click", () => {
+  const video = button.parentElement.querySelector("video");
+  document.querySelectorAll(".video-box video").forEach(v => { if (v !== video) v.pause(); });
+  video.play();
+}));
 </script>
 </body>
 </html>
