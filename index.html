@@ -72,7 +72,8 @@ section{padding:96px 0}
 .video-box video{border-radius:14px;width:100%;aspect-ratio:16/9;background:#1d140e}
 .video-box .chapters{display:flex;gap:8px;flex-wrap:wrap;padding:12px 6px 6px}
 .video-box .chapters span{border:1px solid #5B4332;border-radius:999px;padding:5px 12px;font-size:.82rem;color:#D9C6B2}
-.video-short{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:center;margin-top:12px;padding:12px;border-top:1px solid #4A3527}
+.video-short{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:center;margin-bottom:12px;padding:12px;border-bottom:1px solid #4A3527}
+#short-clip,#full-demo{scroll-margin-top:100px}
 .video-short h3{color:var(--cream);font-size:1.15rem}
 .video-short p{color:#CDB9A4;font-size:.95rem}
 .muted-small{font-size:.82rem!important;color:#9C846F!important;margin-top:4px!important}
@@ -284,20 +285,12 @@ dialog.lightbox button{position:fixed;top:16px;right:20px;background:var(--cream
       <p class="lead">An automation that reads your invoices and writes them into your books, safely.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#free-test">Send 5 invoices free</a>
-        <a class="btn btn-ghost" href="#demo">Watch the demo</a>
+        <a class="btn btn-ghost" href="#short-clip">Short on time? Watch 1 min 22 s</a>
+        <a class="btn btn-ghost" href="#full-demo">Watch the full demo, 4 min 20 s</a>
       </div>
     </div>
     <div class="video-box reveal" id="demo">
-      <div class="video-main">
-        <video controls preload="metadata" playsinline poster="assets/overview-demo-poster.jpg">
-          <source src="assets/overview-demo.mp4" type="video/mp4">
-        </video>
-        <div class="video-caption"><span>The full demo: see every part of the system</span><span>4 min 20 s · sound on</span></div>
-        <div class="chapters">
-          <span>Part 1 · A normal morning</span><span>Part 2 · Repeats and mistakes</span><span>Part 3 · Credit notes</span><span>Part 4 · If something breaks</span>
-        </div>
-      </div>
-      <div class="video-short">
+      <div class="video-short" id="short-clip">
         <video controls preload="metadata" playsinline poster="assets/short-demo-poster.jpg">
           <source src="assets/short-demo.mp4" type="video/mp4">
         </video>
@@ -305,6 +298,15 @@ dialog.lightbox button{position:fixed;top:16px;right:20px;background:var(--cream
           <h3>Short on time?</h3>
           <p>The 1-minute summary clip.</p>
           <p class="muted-small">1 min 22 s · sound on</p>
+        </div>
+      </div>
+      <div class="video-main" id="full-demo">
+        <video controls preload="metadata" playsinline poster="assets/overview-demo-poster.jpg">
+          <source src="assets/overview-demo.mp4" type="video/mp4">
+        </video>
+        <div class="video-caption"><span>The full demo: see every part of the system</span><span>4 min 20 s · sound on</span></div>
+        <div class="chapters">
+          <span>Part 1 · A normal morning</span><span>Part 2 · Repeats and mistakes</span><span>Part 3 · Credit notes</span><span>Part 4 · If something breaks</span>
         </div>
       </div>
     </div>
