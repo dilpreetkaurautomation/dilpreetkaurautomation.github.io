@@ -225,8 +225,8 @@ footer a{color:var(--cream)}
 /* lightbox */
 dialog.lightbox{border:none;padding:0;background:transparent;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;overflow:hidden}
 dialog.lightbox::backdrop{background:rgba(28,19,13,.85)}
-.lb-stage{width:100%;height:100%;display:grid;place-items:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-.lb-stage img{border-radius:12px;max-width:min(1400px,96vw);max-height:calc(100vh - 136px);max-height:calc(100dvh - 136px);width:auto;cursor:zoom-in;-webkit-user-drag:none;-webkit-touch-callout:none;transition:transform .2s ease}
+.lb-stage{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.lb-stage img{position:absolute;left:50%;top:50%;max-width:none;border-radius:12px;cursor:zoom-in;-webkit-user-drag:none;-webkit-touch-callout:none;transition:transform .2s ease,width .2s ease,height .2s ease}
 .lb-stage.zoomed img{cursor:grab}
 .lb-stage.moving img{cursor:grabbing;transition:none}
 .lb-bar{position:fixed;top:16px;right:20px;display:flex;gap:8px;z-index:1}
@@ -355,11 +355,11 @@ dialog.lightbox::backdrop{background:rgba(28,19,13,.85)}
       <h2>One email in. Rows in your sheet out.</h2>
       <p class="lead">A real test: one email with 6 documents. 4 invoices were written. The café menu and the damaged photo were held, not written.</p>
     </div>
-    <figure class="shot reveal" style="margin:0"><img src="assets/before-and-after.jpg" alt="Before: one email with 6 documents. After: the 4 invoice rows the system wrote into the Google Sheet." loading="lazy"></figure>
+    <figure class="shot reveal" style="margin:0"><img src="assets/before-and-after.jpg" data-zoom="assets/zoom/before-and-after.svg" alt="Before: one email with 6 documents. After: the 4 invoice rows the system wrote into the Google Sheet." loading="lazy"></figure>
     <p class="shot-note">Real screenshot of the demo sheet (Google Sheets). Click any picture to see it larger, then zoom in.</p>
 
     <div class="does">
-      <figure class="shot reveal" style="margin:0"><img src="assets/invoice-read.jpg" alt="A PDF invoice and, under it, what the system wrote in the sheet" loading="lazy"></figure>
+      <figure class="shot reveal" style="margin:0"><img src="assets/invoice-read.jpg" data-zoom="assets/zoom/invoice-read.svg" alt="A PDF invoice and, under it, what the system wrote in the sheet" loading="lazy"></figure>
       <div class="reveal">
         <h3 class="sub-h">Here's one of them, field by field</h3>
         <ul class="checks">
@@ -383,19 +383,19 @@ dialog.lightbox::backdrop{background:rgba(28,19,13,.85)}
     </div>
     <div class="cards">
       <article class="card reveal">
-        <figure class="shot" style="margin:0"><img src="assets/wrong-files.jpg" alt="A café menu and a badly damaged photo" loading="lazy"></figure>
+        <figure class="shot" style="margin:0"><img src="assets/wrong-files.jpg" data-zoom="assets/zoom/wrong-files.svg" alt="A café menu and a badly damaged photo" loading="lazy"></figure>
         <span class="part">Part 1</span><h3>Not an invoice, or too damaged to read → held</h3>
       </article>
       <article class="card reveal">
-        <figure class="shot" style="margin:0"><img src="assets/duplicates.jpg" alt="The same invoice sent again as a copy and as a photo" loading="lazy"></figure>
+        <figure class="shot" style="margin:0"><img src="assets/duplicates.jpg" data-zoom="assets/zoom/duplicates.svg" alt="The same invoice sent again as a copy and as a photo" loading="lazy"></figure>
         <span class="part">Part 2</span><h3>The same invoice sent again</h3>
       </article>
       <article class="card reveal">
-        <figure class="shot" style="margin:0"><img src="assets/wrong-total.jpg" alt="An invoice whose lines come to £74.00 but which says £84.00" loading="lazy"></figure>
+        <figure class="shot" style="margin:0"><img src="assets/wrong-total.jpg" data-zoom="assets/zoom/wrong-total.svg" alt="An invoice whose lines come to £74.00 but which says £84.00" loading="lazy"></figure>
         <span class="part">Part 2</span><h3>Totals that don't add up</h3>
       </article>
       <article class="card reveal">
-        <figure class="shot" style="margin:0"><img src="assets/unknown-supplier.jpg" alt="An invoice from a supplier not on the list" loading="lazy"></figure>
+        <figure class="shot" style="margin:0"><img src="assets/unknown-supplier.jpg" data-zoom="assets/zoom/unknown-supplier.svg" alt="An invoice from a supplier not on the list" loading="lazy"></figure>
         <span class="part">Part 2</span><h3>Invoices from suppliers not on your list</h3>
       </article>
     </div>
@@ -405,10 +405,10 @@ dialog.lightbox::backdrop{background:rgba(28,19,13,.85)}
       <h3 class="sub-h">Credit notes: I sent 5.</h3>
       <p class="credit-sub">3 were written, 2 were held.</p>
       <div class="credit-row">
-        <figure class="shot" style="margin:0"><img src="assets/credit-notes-arrive.jpg" alt="5 credit notes arrive in one email" loading="lazy"><figcaption>1 · 5 credit notes arrive</figcaption></figure>
-        <figure class="shot" style="margin:0"><img src="assets/credit-notes-written.jpg" alt="3 credit notes written into the sheet as new rows" loading="lazy"><figcaption>2 · 3 are written</figcaption></figure>
-        <figure class="shot" style="margin:0"><img src="assets/credit-notes-amount-left.jpg" alt="The sheet before and after: the amount left to pay updates" loading="lazy"><figcaption>3 · The amount left to pay updates</figcaption></figure>
-        <figure class="shot" style="margin:0"><img src="assets/credit-notes-held.jpg" alt="2 credit notes held, with the reason for each" loading="lazy"><figcaption>4 · 2 are held, and why</figcaption></figure>
+        <figure class="shot" style="margin:0"><img src="assets/credit-notes-arrive.jpg" data-zoom="assets/zoom/credit-notes-arrive.svg" alt="5 credit notes arrive in one email" loading="lazy"><figcaption>1 · 5 credit notes arrive</figcaption></figure>
+        <figure class="shot" style="margin:0"><img src="assets/credit-notes-written.jpg" data-zoom="assets/zoom/credit-notes-written.svg" alt="3 credit notes written into the sheet as new rows" loading="lazy"><figcaption>2 · 3 are written</figcaption></figure>
+        <figure class="shot" style="margin:0"><img src="assets/credit-notes-amount-left.jpg" data-zoom="assets/zoom/credit-notes-amount-left.svg" alt="The sheet before and after: the amount left to pay updates" loading="lazy"><figcaption>3 · The amount left to pay updates</figcaption></figure>
+        <figure class="shot" style="margin:0"><img src="assets/credit-notes-held.jpg" data-zoom="assets/zoom/credit-notes-held.svg" alt="2 credit notes held, with the reason for each" loading="lazy"><figcaption>4 · 2 are held, and why</figcaption></figure>
       </div>
     </div>
   </div>
@@ -657,16 +657,23 @@ const lb = document.getElementById("lightbox"), lbImg = document.getElementById(
 const lbIn = document.getElementById("lbIn"), lbOut = document.getElementById("lbOut");
 const MAX_ZOOM = 6, CLICK_ZOOM = 2.5;
 let zoom = 1, moveX = 0, moveY = 0;           // zoom 1 = the picture fits the screen
+let opened = null;                            // the picture on the page that was clicked
 const fingers = new Map();                    // every finger (or the mouse) now pressed on the picture
 let pressStart = null, pinchStart = null, lastTap = null;
 
 function showZoom() {
+  if (!opened) return;
+  const { naturalWidth: w, naturalHeight: h } = opened;
+  const fit = Math.min(1400 / w, lbStage.clientWidth * .96 / w, (lbStage.clientHeight - 136) / h, 1);
+  const width = w * fit * zoom, height = h * fit * zoom;
   // the picture can't be moved further than its own edges
-  const spareX = Math.max(0, (lbImg.offsetWidth * zoom - lbStage.clientWidth) / 2);
-  const spareY = Math.max(0, (lbImg.offsetHeight * zoom - lbStage.clientHeight) / 2);
+  const spareX = Math.max(0, (width - lbStage.clientWidth) / 2);
+  const spareY = Math.max(0, (height - lbStage.clientHeight) / 2);
   moveX = Math.min(spareX, Math.max(-spareX, moveX));
   moveY = Math.min(spareY, Math.max(-spareY, moveY));
-  lbImg.style.transform = `translate(${moveX}px,${moveY}px) scale(${zoom})`;
+  // a real size, not scale(): the browser then draws the SVG text again at that size, so it stays sharp
+  lbImg.style.width = width + "px"; lbImg.style.height = height + "px";
+  lbImg.style.transform = `translate(calc(-50% + ${moveX}px),calc(-50% + ${moveY}px))`;
   lbStage.classList.toggle("zoomed", zoom > 1);
   lbOut.disabled = zoom <= 1; lbIn.disabled = zoom >= MAX_ZOOM;
 }
@@ -678,13 +685,20 @@ function zoomAt(newZoom, x = lbStage.clientWidth / 2, y = lbStage.clientHeight /
   moveY = fromCentreY - (fromCentreY - moveY) * newZoom / zoom;
   zoom = newZoom; showZoom();
 }
-function resetZoom() { zoom = 1; moveX = moveY = 0; fingers.clear(); pressStart = pinchStart = lastTap = null; lbStage.classList.remove("moving"); showZoom(); }
+function resetZoom() { zoom = 1; moveX = moveY = 0; fingers.clear(); pressStart = pinchStart = lastTap = null; lbStage.classList.add("moving"); showZoom(); void lbImg.offsetWidth; lbStage.classList.remove("moving"); }   // "moving" = no animation while opening
 function pinchNow() {
   const [a, b] = [...fingers.values()];
   return { distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
 
-document.querySelectorAll(".shot img").forEach(img => img.addEventListener("click", () => { lbImg.src = img.src; lbImg.alt = img.alt; lb.showModal(); resetZoom(); }));
+document.querySelectorAll(".shot img").forEach(img => img.addEventListener("click", () => {
+  opened = img; lbImg.src = img.src; lbImg.alt = img.alt; lb.showModal(); resetZoom();
+  if (!img.dataset.zoom) return;
+  // the JPG shows at once; the sharp SVG version replaces it as soon as it has loaded
+  const sharp = new Image();
+  sharp.onload = () => { if (opened === img) lbImg.src = sharp.src; };
+  sharp.src = img.dataset.zoom;
+}));
 document.getElementById("lbClose").onclick = () => lb.close();
 lbIn.onclick = () => zoomAt(zoom * 1.5);
 lbOut.onclick = () => zoomAt(zoom / 1.5);
