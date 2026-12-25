@@ -541,12 +541,12 @@ dialog.lightbox::backdrop{background:rgba(28,19,13,.85)}
       <div class="result-box info" id="limitBox" role="status">
         <div class="result-icon">i</div>
         <h3>Not sent</h3>
-        <p>Your invoices were already received. The free test covers 5 invoices, so there's no need to send more. You'll get your results within 1 working day.</p>
+        <p>Your invoices were already received. The free test covers 5 invoices, so there's no need to send more. You'll get your results within 1 working day (within a week for invoices from outside the UK).</p>
       </div>
       <div class="result-box bad" id="badBox" role="alert">
         <div class="result-icon">!</div>
         <h3>Not sent</h3>
-        <p>Sorry, your invoices could not be sent. Please email them to <a href="mailto:dilpreetkaurautomation@gmail.com">dilpreetkaurautomation@gmail.com</a> and I'll run your free test the same way and send you the recording within 1 working day.</p>
+        <p>Sorry, your invoices could not be sent. Please email them to <a href="mailto:dilpreetkaurautomation@gmail.com">dilpreetkaurautomation@gmail.com</a> and I'll run your free test the same way and send you the recording within 1 working day (within a week for invoices from outside the UK).</p>
       </div>
     </div>
   </div>
@@ -583,7 +583,7 @@ dialog.lightbox::backdrop{background:rgba(28,19,13,.85)}
       <details class="reveal"><summary>What happens to an invoice the system isn't sure about?</summary><p>It's held safely in the system and not written to your sheet. Your reviewer approves, fixes or rejects it on the review page <span class="tag">In progress</span>. I hand over your system only when every part, including the review page, is finished and tested on your own invoices.</p></details>
       <details class="reveal"><summary>What happens to my invoices if something breaks?</summary><p>The system stops safely: nothing wrong is written to your sheet. Invoices are held, never lost, and I'm emailed the moment it happens.</p></details>
       <details class="reveal"><summary>How fast do you respond?</summary><p>I reply within 1 working day. If I'll be away, I tell you beforehand.</p></details>
-      <details class="reveal"><summary>I use Xero, QuickBooks or Sage, not Google Sheets.</summary><p>The demo writes to Google Sheets. I'll connect it to your accounting software instead. Only the last step changes.</p></details>
+      <details class="reveal"><summary>I use Xero, QuickBooks or Sage, not Google Sheets.</summary><p>The demo writes to Google Sheets. I can connect it to your accounting software instead. Only the last step changes.</p></details>
       <details class="reveal"><summary>How much does it cost?</summary><p>One setup fee + a small monthly fee. You get a fixed price after your free test.</p></details>
       <details class="reveal"><summary>What if you stop working with me?</summary><p>I give you 30 days' notice. Your sheet and everything in it always stay yours.</p></details>
     </div>
@@ -597,7 +597,7 @@ dialog.lightbox::backdrop{background:rgba(28,19,13,.85)}
     <div class="final-card reveal">
       <div>
         <h2>Try it free on your own invoices</h2>
-        <p>Send me any 5 supplier invoices. Even old, already paid ones are fine. Your results arrive within 1 working day, and your invoices are deleted within 30 days.</p>
+        <p>Send me any 5 supplier invoices. Even old, already paid ones are fine. Your results arrive within 1 working day (within a week for invoices from outside the UK), and your invoices are deleted within 30 days.</p>
       </div>
       <a class="btn btn-primary" href="#free-test">Send 5 invoices free</a>
     </div>
@@ -809,7 +809,7 @@ function showResult(ok, name, email) {
   document.getElementById("badBox").classList.toggle("show", !ok);
   if (ok) {
     document.getElementById("okTitle").textContent = "Thank you, " + name + "!";
-    document.getElementById("okText").textContent = "Your invoices were sent. You'll get your results within 1 working day at " + email + ".";
+    document.getElementById("okText").textContent = "Your invoices were sent. You'll get your results at " + email + " within 1 working day (within a week for invoices from outside the UK).";
   }
   document.getElementById("free-test").scrollIntoView({ behavior: "smooth" });
 }
