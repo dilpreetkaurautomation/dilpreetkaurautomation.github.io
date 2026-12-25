@@ -223,10 +223,17 @@ footer a{color:var(--cream)}
 .copy{grid-column:1/-1;border-top:1px solid #4A3527;padding-top:20px;color:#9C846F}
 
 /* lightbox */
-dialog.lightbox{border:none;padding:0;background:transparent;max-width:min(1400px,96vw)}
+dialog.lightbox{border:none;padding:0;background:transparent;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;overflow:hidden}
 dialog.lightbox::backdrop{background:rgba(28,19,13,.85)}
-dialog.lightbox img{border-radius:12px;max-height:90vh;width:auto;margin:0 auto}
-dialog.lightbox button{position:fixed;top:16px;right:20px;background:var(--cream);border:none;border-radius:999px;padding:8px 14px;font:600 .9rem var(--sans);cursor:pointer}
+.lb-stage{width:100%;height:100%;display:grid;place-items:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.lb-stage img{border-radius:12px;max-width:min(1400px,96vw);max-height:calc(100vh - 136px);max-height:calc(100dvh - 136px);width:auto;cursor:zoom-in;-webkit-user-drag:none;-webkit-touch-callout:none;transition:transform .2s ease}
+.lb-stage.zoomed img{cursor:grab}
+.lb-stage.moving img{cursor:grabbing;transition:none}
+.lb-bar{position:fixed;top:16px;right:20px;display:flex;gap:8px;z-index:1}
+.lb-bar button{background:var(--cream);color:var(--espresso);border:none;border-radius:999px;min-height:44px;min-width:44px;padding:8px 16px;font:600 .95rem var(--sans);cursor:pointer;box-shadow:0 4px 14px rgba(28,19,13,.35)}
+.lb-bar .lb-zoom{padding:0;font-size:1.5rem;line-height:1}
+.lb-bar button:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){.lb-stage img{transition:none}}
 
 /* reveal */
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
@@ -349,7 +356,7 @@ dialog.lightbox button{position:fixed;top:16px;right:20px;background:var(--cream
       <p class="lead">A real test: one email with 6 documents. 4 invoices were written. The café menu and the damaged photo were held, not written.</p>
     </div>
     <figure class="shot reveal" style="margin:0"><img src="assets/before-and-after.jpg" alt="Before: one email with 6 documents. After: the 4 invoice rows the system wrote into the Google Sheet." loading="lazy"></figure>
-    <p class="shot-note">Real screenshot of the demo sheet (Google Sheets). Click any picture to see it larger.</p>
+    <p class="shot-note">Real screenshot of the demo sheet (Google Sheets). Click any picture to see it larger, then zoom in.</p>
 
     <div class="does">
       <figure class="shot reveal" style="margin:0"><img src="assets/invoice-read.jpg" alt="A PDF invoice and, under it, what the system wrote in the sheet" loading="lazy"></figure>
@@ -615,7 +622,14 @@ dialog.lightbox button{position:fixed;top:16px;right:20px;background:var(--cream
   </div>
 </footer>
 
-<dialog class="lightbox" id="lightbox"><button type="button" id="lbClose">Close ✕</button><img id="lbImg" alt=""></dialog>
+<dialog class="lightbox" id="lightbox" aria-label="Larger picture">
+  <div class="lb-bar">
+    <button type="button" class="lb-zoom" id="lbOut" aria-label="Zoom out">−</button>
+    <button type="button" class="lb-zoom" id="lbIn" aria-label="Zoom in">+</button>
+    <button type="button" id="lbClose">Close ✕</button>
+  </div>
+  <div class="lb-stage" id="lbStage"><img id="lbImg" alt="" draggable="false"></div>
+</dialog>
 
 <script>
 // PREVIEW = true shows the form messages without sending (used for private previews only).
@@ -637,11 +651,83 @@ addEventListener("scroll", () => topbar.classList.toggle("scrolled", scrollY > 8
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
 document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
-// click a screenshot to see it larger
-const lb = document.getElementById("lightbox"), lbImg = document.getElementById("lbImg");
-document.querySelectorAll(".shot img").forEach(img => img.addEventListener("click", () => { lbImg.src = img.src; lbImg.alt = img.alt; lb.showModal(); }));
+// click a screenshot to see it larger, then zoom in:
+// mouse: click = zoom in/out, drag = move; touch: pinch or double-tap = zoom, one finger = move; + and − buttons for both
+const lb = document.getElementById("lightbox"), lbImg = document.getElementById("lbImg"), lbStage = document.getElementById("lbStage");
+const lbIn = document.getElementById("lbIn"), lbOut = document.getElementById("lbOut");
+const MAX_ZOOM = 6, CLICK_ZOOM = 2.5;
+let zoom = 1, moveX = 0, moveY = 0;           // zoom 1 = the picture fits the screen
+const fingers = new Map();                    // every finger (or the mouse) now pressed on the picture
+let pressStart = null, pinchStart = null, lastTap = null;
+
+function showZoom() {
+  // the picture can't be moved further than its own edges
+  const spareX = Math.max(0, (lbImg.offsetWidth * zoom - lbStage.clientWidth) / 2);
+  const spareY = Math.max(0, (lbImg.offsetHeight * zoom - lbStage.clientHeight) / 2);
+  moveX = Math.min(spareX, Math.max(-spareX, moveX));
+  moveY = Math.min(spareY, Math.max(-spareY, moveY));
+  lbImg.style.transform = `translate(${moveX}px,${moveY}px) scale(${zoom})`;
+  lbStage.classList.toggle("zoomed", zoom > 1);
+  lbOut.disabled = zoom <= 1; lbIn.disabled = zoom >= MAX_ZOOM;
+}
+// zoom so that the spot at screen point (x, y) stays where it is
+function zoomAt(newZoom, x = lbStage.clientWidth / 2, y = lbStage.clientHeight / 2) {
+  newZoom = Math.min(MAX_ZOOM, Math.max(1, newZoom));
+  const fromCentreX = x - lbStage.clientWidth / 2, fromCentreY = y - lbStage.clientHeight / 2;
+  moveX = fromCentreX - (fromCentreX - moveX) * newZoom / zoom;
+  moveY = fromCentreY - (fromCentreY - moveY) * newZoom / zoom;
+  zoom = newZoom; showZoom();
+}
+function resetZoom() { zoom = 1; moveX = moveY = 0; fingers.clear(); pressStart = pinchStart = lastTap = null; lbStage.classList.remove("moving"); showZoom(); }
+function pinchNow() {
+  const [a, b] = [...fingers.values()];
+  return { distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
+
+document.querySelectorAll(".shot img").forEach(img => img.addEventListener("click", () => { lbImg.src = img.src; lbImg.alt = img.alt; lb.showModal(); resetZoom(); }));
 document.getElementById("lbClose").onclick = () => lb.close();
-lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
+lbIn.onclick = () => zoomAt(zoom * 1.5);
+lbOut.onclick = () => zoomAt(zoom / 1.5);
+window.addEventListener("resize", () => { if (lb.open) showZoom(); });
+
+lbStage.addEventListener("pointerdown", e => {
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  lbStage.setPointerCapture(e.pointerId);
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (fingers.size === 1) pressStart = { x: e.clientX, y: e.clientY, onPicture: e.target === lbImg, moved: false };
+  if (fingers.size === 2) { pinchStart = pinchNow(); pressStart.moved = true; lbStage.classList.add("moving"); }
+});
+lbStage.addEventListener("pointermove", e => {
+  const before = fingers.get(e.pointerId);
+  if (!before) return;
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (fingers.size === 2) {
+    const now = pinchNow();
+    moveX += now.x - pinchStart.x; moveY += now.y - pinchStart.y;
+    zoomAt(zoom * now.distance / pinchStart.distance, now.x, now.y);
+    pinchStart = now;
+  } else if (fingers.size === 1) {
+    // a press that moves less than 6 px still counts as a click
+    if (!pressStart.moved && Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y) < 6) return;
+    pressStart.moved = true; lbStage.classList.add("moving");
+    moveX += e.clientX - before.x; moveY += e.clientY - before.y; showZoom();
+  }
+});
+function fingerUp(e) {
+  if (!fingers.delete(e.pointerId)) return;
+  if (fingers.size) return;
+  lbStage.classList.remove("moving");
+  if (e.type === "pointercancel" || pressStart.moved) { lastTap = null; return; }
+  if (!pressStart.onPicture) return;
+  const toggle = () => zoomAt(zoom > 1 ? 1 : CLICK_ZOOM, e.clientX, e.clientY);
+  if (e.pointerType === "mouse") return toggle();
+  const secondTap = lastTap && e.timeStamp - lastTap.time < 350 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40;
+  if (secondTap) { lastTap = null; toggle(); } else lastTap = { time: e.timeStamp, x: e.clientX, y: e.clientY };
+}
+lbStage.addEventListener("pointerup", fingerUp);
+lbStage.addEventListener("pointercancel", fingerUp);
+// a click on the dark area beside the picture closes it (on "click", so it can't also press something on the page behind)
+lbStage.addEventListener("click", () => { if (pressStart && !pressStart.onPicture && !pressStart.moved) lb.close(); });
 
 // only one video plays at a time
 const vids = [...document.querySelectorAll("video")];
